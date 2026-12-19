@@ -1,43 +1,67 @@
-<view class="page category-page">
-  <view class="section-title">分类</view>
-
-  <view class="category-grid">
-    <view
-      wx:for="{{categories}}"
-      wx:key="id"
-      class="category-card card {{item.isActive ? 'active' : ''}}"
-      data-id="{{item.id}}"
-      bindtap="onCategoryTap"
-    >
-      <view class="category-main">
-        <view class="category-icon" style="background: {{item.color}};">{{item.icon}}</view>
-        <view class="category-name">{{item.name}}</view>
-      </view>
-      <view class="category-desc">{{item.desc}}</view>
+<view class="category-shell">
+  <view class="top-search-wrap">
+    <view class="top-search-bar" bindtap="goToSearch">
+      <view class="search-dot"></view>
+      <text class="top-search-placeholder">搜索食材，如：蚝油、剩菜、香蕉、鸡蛋</text>
     </view>
   </view>
 
-  <view wx:if="{{activeCategory}}" class="food-section">
-    <view class="food-section-title">{{activeCategory.name}}</view>
-
-    <view wx:if="{{!hasFoods}}" class="empty-card card">
-      <view class="muted-text">这个分类还没有食材</view>
-    </view>
-
-    <view wx:if="{{hasFoods}}" class="food-list">
+  <view class="split-body">
+    <scroll-view
+      class="left-nav"
+      scroll-y="true"
+      scroll-into-view="{{leftScrollTarget}}"
+      scroll-with-animation="true"
+      show-scrollbar="false"
+    >
       <view
-        wx:for="{{foods}}"
+        wx:for="{{categories}}"
         wx:key="id"
-        class="food-card card"
+        id="cat-{{item.id}}"
+        class="nav-item {{item.isActive ? 'active' : ''}}"
         data-id="{{item.id}}"
-        bindtap="goToDetail"
+        bindtap="onCategoryTap"
       >
-        <view class="food-name">{{item.name}}</view>
-        <view class="food-summary">{{item.summary}}</view>
-        <view class="tag-row">
-          <view wx:for="{{item.visibleTags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</view>
+        <view wx:if="{{item.isActive}}" class="nav-indicator"></view>
+        <text class="nav-text">{{item.shortName}}</text>
+      </view>
+    </scroll-view>
+
+    <scroll-view
+      class="right-content"
+      scroll-y="true"
+      scroll-top="{{rightScrollTop}}"
+      show-scrollbar="false"
+    >
+      <view class="right-inner">
+        <view wx:if="{{activeCategory}}" class="right-header">
+          <view class="right-title-row">
+            <text class="right-title">{{activeCategory.name}}</text>
+            <text class="right-count">({{foods.length}})</text>
+          </view>
+          <view class="right-desc">{{activeCategory.desc}}</view>
+        </view>
+
+        <view wx:if="{{!hasFoods}}" class="empty-box">
+          <view class="muted-text">这个分类还没有食材</view>
+        </view>
+
+        <view wx:else class="food-list">
+          <view
+            wx:for="{{foods}}"
+            wx:key="id"
+            class="food-card"
+            data-id="{{item.id}}"
+            bindtap="goToDetail"
+          >
+            <view class="food-card-top">
+              <view class="food-name">{{item.name}}</view>
+              <view class="status-badge {{item.statusType}}">{{item.statusLabel}}</view>
+            </view>
+            <view wx:if="{{item.shelfLifeBrief}}" class="food-shelf-life">{{item.shelfLifeBrief}}</view>
+          </view>
         </view>
       </view>
-    </view>
+    </scroll-view>
   </view>
 </view>

@@ -1,12 +1,12 @@
 <view class="page search-page">
   <view class="section-title">搜索食材</view>
-  <view wx:if="{{mode === 'tag' && activeTag}}" class="tag-mode-title">标签：{{activeTag}}</view>
+  <view wx:if="{{mode === 'tag' && activeTag}}" class="tag-mode-title">{{tagTitle || ('标签：' + activeTag)}}</view>
 
   <view class="search-panel card">
     <input
       class="keyword-input"
       value="{{keyword}}"
-      placeholder="输入蔬菜或水果名称"
+      placeholder="搜索食材，如：蚝油、剩菜、香蕉、鸡蛋"
       confirm-type="search"
       focus="{{autoFocus}}"
       bindinput="onKeywordInput"
@@ -15,8 +15,21 @@
     <button class="search-button" bindtap="onSearch">搜索</button>
   </view>
 
-  <view wx:if="{{!hasSearched}}" class="state-card card">
-    <view class="muted-text">输入蔬菜或水果名称，看看怎么保存</view>
+  <view wx:if="{{mode === 'search' && !hasSearched && !keyword}}" class="hot-section card">
+    <view class="hot-title">大家都在搜</view>
+    <view class="hot-list">
+      <view
+        wx:for="{{hotKeywords}}"
+        wx:key="*this"
+        class="hot-pill"
+        data-keyword="{{item}}"
+        bindtap="onHotKeywordTap"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <view wx:elif="{{!hasSearched}}" class="state-card card">
+    <view class="muted-text">点击搜索按钮，看看怎么保存</view>
   </view>
 
   <view wx:elif="{{results.length === 0}}" class="state-card card">
@@ -39,6 +52,9 @@
       <view class="tag-row">
         <view wx:for="{{item.visibleTags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</view>
       </view>
+    </view>
+    <view wx:if="{{showAd}}" class="ad-slot">
+      <ad unit-id="{{adUnitId}}" binderror="onAdError"></ad>
     </view>
   </view>
 </view>

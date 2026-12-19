@@ -7,11 +7,23 @@
     <view class="detail-hero card">
       <view class="hero-topline">
         <view class="hero-meta">{{categoryName}}</view>
+        <view wx:if="{{fridgeStatus}}" class="status-badge {{fridgeStatus.type}}">{{fridgeStatus.label}}</view>
       </view>
       <view class="food-title">{{food.name}}</view>
-      <view class="hero-summary">{{food.summary}}</view>
-      <view class="tag-row">
-        <view wx:for="{{food.tags}}" wx:key="*this" class="tag">{{item}}</view>
+
+      <view wx:if="{{fridgeAdvice}}" class="fridge-advice-box {{fridgeStatus ? fridgeStatus.type : 'default'}}">
+        <view class="fridge-advice-label">能不能放冰箱</view>
+        <view class="fridge-advice-text">{{fridgeAdvice}}</view>
+      </view>
+
+      <view wx:if="{{food.tags.length}}" class="tag-row">
+        <view
+          wx:for="{{food.tags}}"
+          wx:key="*this"
+          class="tag"
+          data-tag="{{item}}"
+          bindtap="goToTag"
+        >{{item}}</view>
       </view>
     </view>
 
@@ -36,12 +48,39 @@
         </view>
       </view>
     </block>
+
+    <view wx:if="{{showAd}}" class="ad-slot">
+      <ad unit-id="{{adUnitId}}" binderror="onAdError"></ad>
+    </view>
+
+    <view wx:if="{{relatedFoods.length}}" class="related-section">
+      <view class="section-title">相关食材推荐</view>
+      <view class="related-grid">
+        <view
+          wx:for="{{relatedFoods}}"
+          wx:key="id"
+          class="related-card card"
+          data-id="{{item.id}}"
+          bindtap="goToRelatedFood"
+        >
+          <view class="related-header">
+            <view class="related-name">{{item.name}}</view>
+            <view class="mini-status {{item.statusType}}">{{item.statusLabel}}</view>
+          </view>
+          <view class="related-summary">{{item.summary}}</view>
+        </view>
+      </view>
+    </view>
   </block>
 
-  <view wx:if="{{food}}" class="bottom-action-bar">
-    <view class="bottom-add-action {{isInPantry ? 'added' : ''}}" bindtap="handlePantryAction">
-      <text class="bottom-add-icon">{{isInPantry ? '✓' : '+'}}</text>
-      <text class="bottom-add-label">{{isInPantry ? '查看我的食材' : '加入我的食材'}}</text>
-    </view>
+  <view wx:if="{{food}}" class="share-action-bar">
+    <button class="share-action-btn friend-btn" open-type="share">转发给好友</button>
+    <button
+      class="share-action-btn poster-btn"
+      bindtap="generatePoster"
+      disabled="{{isGeneratingPoster}}"
+    >{{isGeneratingPoster ? '正在生成...' : '生成保鲜海报'}}</button>
   </view>
+
+  <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
 </view>

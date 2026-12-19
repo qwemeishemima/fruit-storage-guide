@@ -1,42 +1,68 @@
 .home-page {
-  padding-top: 40rpx;
+  padding-top: 20rpx;
 }
 
-.hero {
-  padding: 40rpx 36rpx;
+.home-header {
+  padding: 6rpx 4rpx 4rpx;
+}
+
+.header-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14rpx;
 }
 
 .brand {
-  font-size: 54rpx;
+  flex-shrink: 0;
+  font-size: 44rpx;
   font-weight: 800;
   color: #2f7d4f;
+  line-height: 1.2;
 }
 
 .slogan {
-  margin-top: 10rpx;
-  font-size: 26rpx;
-  color: #59685b;
+  overflow: hidden;
+  font-size: 24rpx;
+  color: #6b786a;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .search-box {
-  margin-top: 28rpx;
-  padding: 24rpx 28rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 18rpx;
+  padding: 20rpx 26rpx;
   border: 2rpx solid #dfeadd;
-  border-radius: 24rpx;
+  border-radius: 999rpx;
   background: #ffffff;
+  box-shadow: 0 6rpx 18rpx rgba(63, 143, 90, 0.06);
 }
 
 .search-box:active {
   background: #f3f8f1;
 }
 
+.search-dot {
+  width: 14rpx;
+  height: 14rpx;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #3f8f5a;
+}
+
 .search-placeholder {
-  font-size: 28rpx;
-  color: #9aa59a;
+  overflow: hidden;
+  font-size: 26rpx;
+  color: #8f9b8f;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .category-entry-section {
-  margin-top: 32rpx;
+  margin-top: 26rpx;
 }
 
 .category-entry-grid {
@@ -87,7 +113,7 @@
 }
 
 .quick-section {
-  margin-top: 36rpx;
+  margin-top: 26rpx;
 }
 
 .quick-scroll {
@@ -121,7 +147,7 @@
 
 .tip-section,
 .common-section {
-  margin-top: 36rpx;
+  margin-top: 26rpx;
 }
 
 .tip-card {

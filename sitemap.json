@@ -2,6 +2,31 @@
   "rules": [
     {
       "action": "allow",
+      "page": "pages/home/home"
+    },
+    {
+      "action": "allow",
+      "page": "pages/detail/detail",
+      "params": [
+        "id"
+      ],
+      "matching": "inclusive"
+    },
+    {
+      "action": "allow",
+      "page": "pages/category/category"
+    },
+    {
+      "action": "allow",
+      "page": "pages/search/search",
+      "params": [
+        "tag",
+        "keyword"
+      ],
+      "matching": "partial"
+    },
+    {
+      "action": "disallow",
       "page": "*"
     }
   ]

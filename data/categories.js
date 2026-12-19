@@ -49,6 +49,38 @@ const categories = [
     color: "#f1f4e7"
   },
   {
+    id: "meat_egg_dairy",
+    name: "肉禽蛋奶",
+    shortName: "肉禽蛋奶",
+    desc: "鲜肉、禽蛋、乳制品与腊味，关注冷藏与冷冻分装。",
+    icon: "肉",
+    color: "#f8ebe6"
+  },
+  {
+    id: "seafood",
+    name: "水产海鲜",
+    shortName: "水产海鲜",
+    desc: "鱼虾蟹贝与海产干货，极易变质，注意保鲜和冷冻。",
+    icon: "鲜",
+    color: "#e6f2f8"
+  },
+  {
+    id: "cooked_staple",
+    name: "熟食剩菜与主食",
+    shortName: "熟食主食",
+    desc: "剩饭剩菜、卤味熟食、面点烘焙，重点看隔夜能否吃。",
+    icon: "熟",
+    color: "#f7f0e4"
+  },
+  {
+    id: "dry_condiments",
+    name: "干货调料与饮品",
+    shortName: "干货调料",
+    desc: "酱料调料、粮油干货、茶咖坚果与开封酒饮保存。",
+    icon: "调",
+    color: "#f2efe6"
+  },
+  {
     id: "other",
     name: "其他",
     desc: "暂未归入固定分类的食材。",

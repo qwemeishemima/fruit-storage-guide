@@ -1,7 +1,6 @@
 var foodUtils = require("../../utils/food")
 var categoryData = require("../../data/categories")
 
-var homeCategoryLimit = 4
 var commonFoodLimit = 6
 var dailyTips = [
   "绿叶菜别直接塞冰箱，先用厨房纸包一下，再装袋冷藏。",
@@ -84,15 +83,27 @@ Page({
   data: {
     todayTip: "",
     commonFoods: [],
-    categoryEntries: categoryData.categories.slice(0, homeCategoryLimit),
+    categoryEntries: categoryData.categories,
     quickEntries: [
       {
         name: "别放冰箱",
         tag: "不能放冰箱"
       },
       {
+        name: "开封后冷藏",
+        tag: "开封后需冷藏"
+      },
+      {
+        name: "建议冷冻",
+        tag: "建议冷冻"
+      },
+      {
         name: "先别清洗",
         tag: "怕水"
+      },
+      {
+        name: "必须冷藏",
+        tag: "必须冷藏"
       },
       {
         name: "绿叶菜这样放",
@@ -132,14 +143,14 @@ Page({
 
   goToCategory: function (event) {
     var id = event.currentTarget.dataset.id
-    var url = "/pages/category/category"
+    var app = getApp()
 
-    if (id) {
-      url += "?categoryId=" + encodeURIComponent(id)
+    if (app && app.globalData) {
+      app.globalData.pendingCategoryId = id || ""
     }
 
-    wx.navigateTo({
-      url: url
+    wx.switchTab({
+      url: "/pages/category/category"
     })
   },
 
@@ -151,7 +162,20 @@ Page({
     }
 
     wx.navigateTo({
-      url: "/pages/detail/detail?id=" + id
+      url: "/pages/detail/detail?id=" + encodeURIComponent(id)
     })
+  },
+
+  onShareAppMessage: function () {
+    return {
+      title: "鲜存记 - 冰箱食物保存查询",
+      path: "/pages/home/home"
+    }
+  },
+
+  onShareTimeline: function () {
+    return {
+      title: "鲜存记 - 冰箱食物保存查询"
+    }
   }
 })

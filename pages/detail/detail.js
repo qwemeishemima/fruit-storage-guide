@@ -1,8 +1,6 @@
 var foodUtils = require("../../utils/food")
-var pantryUtils = require("../../utils/pantry")
-
-var purchaseTimeOptions = ["今天买的", "昨天买的", "前天买的"]
-var purchaseTimeDayOffsets = [0, 1, 2]
+var adConfig = require("../../config/ad")
+var posterUtils = require("../../utils/poster")
 
 function hasDisplayValue(value) {
   if (Array.isArray(value)) {
@@ -98,114 +96,239 @@ function buildInfoSections(food, visibleTips) {
   ]
 }
 
-function padNumber(value) {
-  return value < 10 ? "0" + value : String(value)
+function buildRelatedFoodCards(food) {
+  var related = foodUtils.getRelatedFoods(food, 6)
+  var list = []
+  var i
+  var item
+  var status
+
+  for (i = 0; i < related.length; i += 1) {
+    item = related[i]
+    status = foodUtils.getFridgeStatus(item)
+
+    list.push({
+      id: item.id,
+      name: item.name,
+      summary: item.summary,
+      statusLabel: status.label,
+      statusType: status.type
+    })
+  }
+
+  return list
 }
 
-function getDateTextByOffset(dayOffset) {
-  var date = new Date()
+function safeDecode(value) {
+  var text = String(value || "").trim()
 
-  date.setDate(date.getDate() - dayOffset)
+  if (!text) {
+    return ""
+  }
 
-  return date.getFullYear() + "-" + padNumber(date.getMonth() + 1) + "-" + padNumber(date.getDate())
+  try {
+    return decodeURIComponent(text).trim()
+  } catch (error) {
+    return text
+  }
 }
 
 Page({
   data: {
     food: null,
     categoryName: "",
+    fridgeStatus: null,
+    fridgeAdvice: "",
     infoSections: [],
-    isInPantry: false
+    relatedFoods: [],
+    showAd: false,
+    adUnitId: "",
+    isGeneratingPoster: false
   },
 
   onLoad: function (options) {
-    var food = foodUtils.getFoodById(options.id)
+    var foodId = safeDecode(options && options.id)
+    var food = foodUtils.getFoodById(foodId)
     var category
-    var infoSections
+    var fridgeStatus
+    var fridgeAdvice
     var visibleTips
+    var infoSections
+    var adUnitId = adConfig.detailBannerId || ""
 
     if (!food) {
       this.setData({
         food: null,
         categoryName: "",
+        fridgeStatus: null,
+        fridgeAdvice: "",
         infoSections: [],
-        isInPantry: false
+        relatedFoods: [],
+        showAd: false,
+        adUnitId: ""
+      })
+
+      wx.setNavigationBarTitle({
+        title: "未找到食材 - 鲜存记"
       })
       return
     }
 
     category = foodUtils.getCategoryById(food.category)
+    fridgeStatus = foodUtils.getFridgeStatus(food)
+    fridgeAdvice = String(food.fridgeAdvice || food.summary || "").trim()
     visibleTips = getVisibleTips(food.tips)
     infoSections = buildInfoSections(food, visibleTips)
+
+    wx.setNavigationBarTitle({
+      title: food.name + "能放冰箱吗_怎么保存"
+    })
 
     this.setData({
       food: food,
       categoryName: category ? category.name : "未分类",
+      fridgeStatus: fridgeStatus,
+      fridgeAdvice: fridgeAdvice,
       infoSections: infoSections,
-      isInPantry: pantryUtils.hasMyFood(food.id)
+      relatedFoods: buildRelatedFoodCards(food),
+      showAd: Boolean(adConfig.enabled && adUnitId),
+      adUnitId: adUnitId
     })
   },
 
-  handlePantryAction: function () {
-    if (this.data.isInPantry) {
-      wx.switchTab({
-        url: "/pages/pantry/pantry"
-      })
-      return
-    }
-
-    this.showPurchaseTimePicker()
+  onAdError: function () {
+    this.setData({
+      showAd: false
+    })
   },
 
-  showPurchaseTimePicker: function () {
+  generatePoster: function () {
     var that = this
+    var food = this.data.food
 
-    wx.showActionSheet({
-      alertText: "什么时候买的？",
-      itemList: purchaseTimeOptions,
-      success: function (res) {
-        var dayOffset = purchaseTimeDayOffsets[res.tapIndex]
-
-        that.addToPantry(getDateTextByOffset(dayOffset || 0))
-      },
-      fail: function () {}
-    })
-  },
-
-  addToPantry: function (addedAt) {
-    var result
-
-    if (!this.data.food) {
-      return
-    }
-
-    result = pantryUtils.addMyFood(this.data.food, {
-      addedAt: addedAt
-    })
-
-    if (!result.added && result.reason === "exists") {
-      wx.showToast({
-        title: "已经在我的食材中",
-        icon: "none"
-      })
-      return
-    }
-
-    if (!result.added) {
-      wx.showToast({
-        title: "添加失败",
-        icon: "none"
-      })
+    if (!food || this.data.isGeneratingPoster) {
       return
     }
 
     this.setData({
-      isInPantry: true
+      isGeneratingPoster: true
     })
 
-    wx.showToast({
-      title: "已加入我的食材",
-      icon: "success"
+    wx.showLoading({
+      title: "正在生成海报...",
+      mask: true
     })
+
+    posterUtils.generateFoodPoster(this, {
+      food: food,
+      categoryName: this.data.categoryName,
+      fridgeStatus: this.data.fridgeStatus,
+      fridgeAdvice: this.data.fridgeAdvice,
+      qrCodePath: "/assets/qrcode.png"
+    }).then(function (tempFilePath) {
+      wx.hideLoading()
+      that.setData({
+        isGeneratingPoster: false
+      })
+
+      if (typeof wx.showShareImageMenu === "function") {
+        wx.showShareImageMenu({
+          path: tempFilePath,
+          fail: function (err) {
+            var msg = String((err && err.errMsg) || "")
+
+            if (msg.indexOf("cancel") !== -1) {
+              return
+            }
+
+            wx.previewImage({
+              urls: [tempFilePath],
+              current: tempFilePath
+            })
+          }
+        })
+        return
+      }
+
+      wx.previewImage({
+        urls: [tempFilePath],
+        current: tempFilePath
+      })
+    }).catch(function () {
+      wx.hideLoading()
+      that.setData({
+        isGeneratingPoster: false
+      })
+
+      wx.showToast({
+        title: "海报生成失败，请重试",
+        icon: "none"
+      })
+    })
+  },
+
+  goToTag: function (event) {
+    var tag = event.currentTarget.dataset.tag
+
+    if (!tag) {
+      return
+    }
+
+    wx.navigateTo({
+      url: "/pages/search/search?tag=" + encodeURIComponent(tag)
+    })
+  },
+
+  goToRelatedFood: function (event) {
+    var id = event.currentTarget.dataset.id
+    var url
+
+    if (!id) {
+      return
+    }
+
+    url = "/pages/detail/detail?id=" + encodeURIComponent(id)
+
+    if (getCurrentPages().length >= 9) {
+      wx.redirectTo({
+        url: url
+      })
+      return
+    }
+
+    wx.navigateTo({
+      url: url
+    })
+  },
+
+  onShareAppMessage: function () {
+    var food = this.data.food
+
+    if (!food) {
+      return {
+        title: "鲜存记 - 冰箱食物保存查询",
+        path: "/pages/home/home"
+      }
+    }
+
+    return {
+      title: food.name + "能放冰箱吗？" + food.summary,
+      path: "/pages/detail/detail?id=" + encodeURIComponent(food.id)
+    }
+  },
+
+  onShareTimeline: function () {
+    var food = this.data.food
+
+    if (!food) {
+      return {
+        title: "鲜存记 - 冰箱食物保存查询"
+      }
+    }
+
+    return {
+      title: food.name + "能放冰箱吗？" + food.summary,
+      query: "id=" + encodeURIComponent(food.id)
+    }
   }
 })

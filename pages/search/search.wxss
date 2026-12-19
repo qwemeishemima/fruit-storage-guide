@@ -52,6 +52,37 @@
   border: none;
 }
 
+.hot-section {
+  margin-top: 24rpx;
+  padding: 26rpx 26rpx 28rpx;
+}
+
+.hot-title {
+  margin-bottom: 18rpx;
+  color: #243126;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.hot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.hot-pill {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background: #eaf5e9;
+  color: #315d3c;
+  font-size: 26rpx;
+  line-height: 1.2;
+}
+
+.hot-pill:active {
+  background: #d8ecd7;
+}
+
 .state-card {
   margin-top: 28rpx;
   padding: 40rpx 32rpx;
@@ -112,4 +143,10 @@
   background: #eaf5e9;
   color: #315d3c;
   font-size: 23rpx;
+}
+
+.ad-slot {
+  margin-top: 8rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
 }

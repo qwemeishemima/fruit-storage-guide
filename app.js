@@ -1,3 +1,6 @@
 App({
-  onLaunch() {}
+  onLaunch() {},
+  globalData: {
+    pendingCategoryId: ""
+  }
 })
